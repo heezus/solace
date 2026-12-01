@@ -5,6 +5,7 @@ extends RefCounted
 
 const Data = preload("res://scripts/data.gd")
 const Fun6bTests = preload("res://tests/fun6b_tests.gd")
+const Fun8Tests = preload("res://tests/fun8_tests.gd")
 const GoalFirst = preload("res://scripts/goal_first.gd")
 const RateData = preload("res://scripts/rate_data.gd")
 const QueueTests = preload("res://tests/queue_tests.gd")
@@ -19,6 +20,7 @@ func run(runner) -> void:
 	Fun6bTests.new().run(runner)  # the fun-6 fixes B tests ride with this group (run_tests.gd is at its line cap)
 	RateGateTests.new().run(runner)  # and the rate gates and the Hearthfire
 	QueueTests.new().run(runner)  # and the queued builds
+	Fun8Tests.new().run(runner)  # and the fun-8 fixes
 	test_a_crucible_holds_while_the_wire_mill_waits_for_copper_and_resumes_by_itself()
 	test_a_pit_leaves_wood_above_the_floor_when_charcoal_is_not_wanted()
 	test_a_hands_pause_and_a_hands_resume_are_left_alone()

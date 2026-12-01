@@ -19,6 +19,7 @@ var t  # the runner, tests/run_tests.gd
 
 func run(runner) -> void:
 	t = runner
+	RateData.live = true  # the gates are off in the game (scripts/rate_data.gd); these tests are of the machinery
 	test_a_gate_asks_a_quarter_of_the_pile_for_its_rated_goods_only()
 	test_a_rate_is_held_for_a_minute_and_a_dip_loses_ground_but_not_all()
 	test_a_dip_costs_ground_a_little_at_a_time_and_a_burst_makes_it_up()
@@ -33,6 +34,7 @@ func run(runner) -> void:
 	test_the_fire_takes_what_would_spill_and_lights_tiers()
 	test_the_fire_never_draws_a_good_the_goal_or_the_gate_is_short_of()
 	test_the_fire_adds_work_speed_and_the_switch_and_the_state_are_saved()
+	RateData.live = false
 
 
 func _town() -> Sim:

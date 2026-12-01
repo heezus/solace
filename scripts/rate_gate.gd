@@ -93,6 +93,8 @@ static func met(s, tech: String) -> bool:
 ## their average is to R: a gate is met when the last minute's average is at or above R, so a dip costs ground (the average falls
 ## slowly) and a burst makes it up, and nothing starts again from nothing. Fun playtest 7: a one-second dip reset the minute to zero.
 static func update(s, _elapsed: float) -> void:
+	if not RateData.live:
+		return  # the gates ask piles again (scripts/rate_data.gd)
 	var held_now: Dictionary = s.tech_tree.rate_held
 	var rings: Dictionary = s.tech_tree.rate_ring
 	for tech in RateData.GATES:
