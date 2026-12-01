@@ -1,5 +1,5 @@
 {
-	"1": {"win_seconds": 878, "state_hash": "2986b3cd1217c9244298a5b7ccf033597538afebaf00d87a92e0ca90444e1710"},
-	"2": {"win_seconds": 815, "state_hash": "c88c7719e4eed6b4f66aa71be73cab6a20936a2b4316305a60dec69241922d6d"},
-	"3": {"win_seconds": 830, "state_hash": "0bb0792566e6752dbfcc7f4c645c090f7b4fca115ba982b530d15e0790d38df6"}
+	"1": {"win_seconds": 912, "state_hash": "e4751ff9c04606a6e4128288a10e9e97b0f23946caffa7aa1ae5e94d4f11b021"},
+	"2": {"win_seconds": 827, "state_hash": "5d222410ee9bfb4e842f50015e975e6793f486469fc958301fc05b560acd0690"},
+	"3": {"win_seconds": 756, "state_hash": "f5bdbf26f9d80329176bbd97b415b4ac190e9a0edc81cc34bc8472da6d567b94"}
 }
