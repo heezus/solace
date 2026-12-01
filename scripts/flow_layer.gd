@@ -49,6 +49,7 @@ static func attach(map: Node2D, ui: CanvasLayer, bar: Control, s) -> void:
 	ui.add_child(layer.panel)
 	map.add_child(layer)
 	bar.flow_pressed.connect(layer.toggle)
+	(load("res://scripts/queue_layer.gd") as GDScript).attach(map, s)  # the player's map lets a build wait for its goods
 
 
 func toggle() -> void:

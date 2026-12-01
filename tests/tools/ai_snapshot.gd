@@ -55,6 +55,13 @@ const GROUND_CHARS := {
 	"bloom_tide": "Q",
 	"spent_seam": "x",
 	"road": "=",
+	"skyreach_site": "(",
+	"queued_build": ")",
+}
+## The legend's words for the marks that are no ground: the site a Signal Tower found and a build waiting for its goods.
+const LEGEND_WORDS := {
+	"skyreach_site": "skyreach_site (the Skyreach goes on this tile)",
+	"queued_build": "queued_build (a site waiting for goods)",
 }
 ## What stands in a refusal's brackets when the game itself has no words for it. A refusal is never left blank (tests/clarity_tests.gd).
 const NO_REASON := "the game refused it and has no reason to give: report this one"
@@ -709,6 +716,11 @@ static func _map(s) -> String:
 	var built := {}
 	for b in s.town.buildings:
 		built[b["pos"]] = b["type"]
+	var marks := {}  # tiles that are no ground and hold no building yet: a queued build and the site a Signal Tower found
+	for site in s.town.sites:
+		marks[site["pos"]] = "queued_build"
+	if s.skyreach.site_pos().x >= 0 and not built.has(s.skyreach.site_pos()):
+		marks[s.skyreach.site_pos()] = "skyreach_site"
 	for y in s.world.height:
 		var row := ""
 		for x in s.world.width:
@@ -717,7 +729,9 @@ static func _map(s) -> String:
 				row += " "
 				continue
 			var key: String = (
-				("B:" + built[p]) if built.has(p) else ("road" if s.world.roads.has(p) else s.world.tile_at(p))
+				("B:" + built[p])
+				if built.has(p)
+				else (marks[p] if marks.has(p) else ("road" if s.world.roads.has(p) else s.world.tile_at(p)))
 			)
 			if key == "grass" or key == "":
 				row += "."
@@ -727,7 +741,7 @@ static func _map(s) -> String:
 		rows.append(row)
 	var key_lines: Array = []
 	for k in legend:
-		key_lines.append("%s = %s" % [legend[k], k.substr(2) if k.begins_with("B:") else k])
+		key_lines.append("%s = %s" % [legend[k], k.substr(2) if k.begins_with("B:") else LEGEND_WORDS.get(k, k)])
 	var ruler := "    "
 	for x in s.world.width:
 		ruler += str(x % 10)

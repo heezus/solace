@@ -6,6 +6,7 @@ extends RefCounted
 ## longer short. Wood, Stone, Fiber, Clay and food are never drawn below a floor of 40 by a workshop that makes what is not wanted.
 ## The bots' own rule (tests/autoplay_ironfall.gd) is this one, so bots and players play alike. Pure functions of the game state.
 
+const BuildQueue = preload("res://scripts/build_queue.gd")
 const Data = preload("res://scripts/data.gd")
 const Needs = preload("res://scripts/needs.gd")
 const Hearthfire = preload("res://scripts/hearthfire.gd")
@@ -119,3 +120,4 @@ static func update(s) -> void:
 		elif why != "":
 			b["goal_hold"] = why
 	Hearthfire.feed(s, every_ask)  # the fire holds back exactly when this does, even with Goal first off
+	BuildQueue.update(s)  # the sites of queued builds take what reached the stores, and rise when paid

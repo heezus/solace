@@ -463,27 +463,39 @@ func _build(s, b: Dictionary, delta: float) -> void:
 			s.story.record(Data.SKYREACH["done"])
 
 
-## The line the tower's card shows: what stage it is on and what it waits for.
-static func note(b: Dictionary) -> String:
+## The line the tower's card shows: what stage it is on and what it waits for, each good as have of need ("Stage 1 needs Steel 12 of 30,
+## Stone 150 of 400. Waiting for 18 Steel, 250 Stone."). With `inv` (the stores) the waiting line adds what the stores hold of the
+## first good short, so a hauler with nothing to carry reads differently from a road that is not there.
+static func note(b: Dictionary, inv: Dictionary = {}) -> String:
 	var stage := stage_of(b)
 	if stage >= 3:
 		return Data.SKYREACH["ready"]
 	var clock: float = float(b.get("clock", -1.0))
 	if clock >= 0.0:
 		return Data.SKYREACH["building"] % [stage + 1, maxi(ceili(float(Data.SKYREACH["stage_seconds"]) - clock), 0)]
-	var short := []
+	var have: Array = []
+	var short: Array = []
 	var cost := next_cost(b)
+	var first := ""
 	for id in cost:
-		var missing: int = cost[id] - int(b["inbuf"].get(id, 0))
-		if missing > 0:
-			short.append("%d %s" % [missing, Data.ITEMS[id]["name"]])
-	return Data.SKYREACH["needs"] % [stage + 1, ", ".join(short) if not short.is_empty() else "nothing more"]
+		var held := mini(int(b["inbuf"].get(id, 0)), int(cost[id]))
+		have.append("%s %d of %d" % [Data.ITEMS[id]["name"], held, cost[id]])
+		if held < cost[id]:
+			short.append("%d %s" % [int(cost[id]) - held, Data.ITEMS[id]["name"]])
+			first = first if first != "" else String(id)
+	if short.is_empty():
+		return Data.SKYREACH["needs"] % [stage + 1, "nothing more"]
+	var text: String = Data.SKYREACH["needs"] % [stage + 1, ", ".join(have)]
+	text += Data.SKYREACH["waiting"] % ", ".join(short)
+	if not inv.is_empty():
+		text += Data.SKYREACH["stores_hold"] % [Data.ITEMS[first]["name"], int(inv.get(first, 0))]
+	return text
 
 
 ## What a building's card says of the sky: the Skyreach's stage and what it waits for, or the sector a Signal Tower surveys.
 func card_note(s, b: Dictionary) -> String:
 	if b["type"] == TOWER:
-		return note(b)
+		return note(b, s.economy.inv)
 	if b["type"] == SIGNAL:
 		var sector := sector_name(sector_of(s.world.camp_pos, b["pos"]))
 		return ("Surveying the %s" if not s.tide.is_overgrown(b) else "Lost to the Bloom (the %s is dark)") % sector
