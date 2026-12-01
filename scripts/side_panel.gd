@@ -11,6 +11,7 @@ const Ui = preload("res://scripts/ui.gd")
 const BuildingPanel = preload("res://scripts/building_panel.gd")
 const Chores = preload("res://scripts/chores.gd")
 const GoalSums = preload("res://scripts/goal_sums.gd")
+const QueuedBuild = preload("res://scripts/queued_build.gd")
 const Hearthfire = preload("res://scripts/hearthfire.gd")
 const SkyView = preload("res://scripts/sky_view.gd")
 
@@ -140,6 +141,8 @@ func refresh_goals(s: Sim) -> void:
 		l.text += "\n" + sum if sum != "" else ""
 		var chore: String = Chores.note(s) if i == 0 else ""
 		l.text += "\n" + chore if chore != "" else ""
+		var queued: String = QueuedBuild.line(s) if i == 0 else ""
+		l.text += "\n" + queued if queued != "" else ""
 		l.add_theme_color_override("font_color", GOAL_COLOR if i == 0 else Ui.TEXT_DIM)
 	if cur >= total:
 		goal_labels[0].visible = true

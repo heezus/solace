@@ -22,6 +22,7 @@ const Chain = preload("res://scripts/chain.gd")
 const Founding = preload("res://scripts/founding.gd")
 const Needs = preload("res://scripts/needs.gd")
 const Power = preload("res://scripts/power.gd")
+const SkyGoal = preload("res://scripts/sky_goal.gd")
 const SoundCues = preload("res://scripts/sound_cues.gd")
 
 ## The story moments that open an era after the stone age, in order: Bronze Dawn, the Starfall (the star falls), Ironfall, Livewire.
@@ -216,6 +217,8 @@ func goal_text(g: Dictionary, sim = null) -> String:
 		text = text.replace("{cost}", ", ".join(parts))
 	if g.has("reach") and sim != null and not goals_done.has(g["id"]):
 		text += ". " + Founding.clock_line(sim, int(g["reach"]))
+	if g["id"] == "sky_site" and sim != null and not goals_done.has("sky_site"):
+		text += ". " + SkyGoal.site_line(sim) if SkyGoal.site_line(sim) != "" else ""
 	if g["id"] == "south_held" and south_note != "" and not goals_done.has("south_held"):
 		text = Data.SOUTH_LINES["now"] % [text, south_note]
 	return text

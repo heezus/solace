@@ -347,6 +347,8 @@ static func wires(ci: CanvasItem, s, hover: Vector2i, placing: String, sel: Dict
 static func ghost_text(type: String, err: String) -> String:
 	if type == "dwelling" and err.begins_with("Must be within"):
 		return "Too far from the Hearth or a Storehouse · dwellings go inside the rings"
+	if err == "Not enough materials" and Data.BUILDINGS[type]["kind"] not in ["road", "bridge", "field"]:
+		return "Not enough materials · click to queue it"
 	return err
 
 

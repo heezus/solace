@@ -10,6 +10,8 @@ const Rules = preload("res://scripts/rules.gd")
 
 ## How many unfinished techs on the way the line names before it says "and N more".
 const ROUTE_SHOWN := 4
+const BENCH_NOTE := " Lessons come from parts you bring to the Teardown Bench (build it near the Hearth)."
+const BLOOM_NOTE := " The Spore, Root and Sap Lessons need an expedition to the Bloom patch for the samples."
 
 
 ## The sentence for what stands in the way of `tech` ("" when nothing does but time: every step is paid for or can be at once).
@@ -81,7 +83,7 @@ static func _why(s, t: String) -> Dictionary:
 		}
 	var open: Array = s.tech_tree.open_needs(t)
 	if not open.is_empty():
-		return {"tech": t, "kind": "needs", "line": "%s needs %s." % [name, _list(open)]}
+		return {"tech": t, "kind": "needs", "line": "%s needs %s.%s" % [name, _list(open), _bench_note(s, def)]}
 	if not s.tech_tree.requirements_met(t):
 		return {}
 	var lacking: Array = []
@@ -93,6 +95,15 @@ static func _why(s, t: String) -> Dictionary:
 	if lacking.is_empty():
 		return {}
 	return {"tech": t, "kind": "short", "line": "%s: short of %s." % [name, ", ".join(lacking)]}
+
+
+## Where a Lesson comes from, said once for a tech that needs one (fun playtest 7): a part taken to the Teardown Bench, and for the
+## Bloom's three, a sample an expedition brings back from the Bloom patch. "" when the tech needs no Lesson.
+static func _bench_note(s, def: Dictionary) -> String:
+	var open: Array = def.get("lessons", []).filter(func(id): return not s.tech_tree.lesson_has.call(id))
+	if open.is_empty():
+		return ""
+	return BENCH_NOTE + (BLOOM_NOTE if open.any(func(id): return id in Data.BLOOM_KINDS) else "")
 
 
 ## The names of the goods `def` costs that the Kith have never held and the stockpile lacks.

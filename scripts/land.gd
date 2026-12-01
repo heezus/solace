@@ -10,6 +10,7 @@ const Ruins = preload("res://scripts/ruins.gd")
 
 const SIDES := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const ORE_ORDER := ["copper_hills", "tin_stream"]  # the order the player is pointed to them
+const SITE_KEY := "skyreach"  # the pointer's target kind for the Skyreach's site
 
 
 ## Grow the map if Bronze Dawn is researched and it has not grown east yet, and if Coal Seams or Ironstone is researched and it
@@ -67,9 +68,20 @@ static func ore_target(s) -> Dictionary:
 	return {}
 
 
+## Where to point the player once the era of the sky has begun: {"ore": "skyreach", "tile": the site} from the moment a Signal Tower
+## has found it until the tower stands on it, {} otherwise (the same pointer as the ore's; scripts/east_pointer.gd).
+static func site_target(s) -> Dictionary:
+	var site: Vector2i = s.skyreach.site_pos()
+	if site.x < 0 or s.town.building_at.has(site) or not s.skyreach.is_on(s):
+		return {}
+	return {"ore": SITE_KEY, "tile": site}
+
+
 ## The tile to put in the middle of the view to look at the way to `target`: halfway between the easternmost thing built
 ## (a building or a road, the Hearth at least) and the target, so the end of the road and the new land are both in sight.
 static func look_east_at(s, target: Vector2i) -> Vector2i:
+	if target == s.skyreach.site_pos():
+		return target  # the Skyreach's site: the view goes to it itself
 	var front: int = s.world.camp_pos.x
 	for b in s.town.buildings:
 		front = maxi(front, b["pos"].x)

@@ -12,7 +12,8 @@ const BlueprintPanel = preload("res://scripts/blueprint_panel.gd")
 const TopBar = preload("res://scripts/top_bar.gd")
 const BuildingPanel = preload("res://scripts/building_panel.gd")
 const Overlays = preload("res://scripts/overlays.gd")
-const SkyMarks = preload("res://scripts/sky_marks.gd")
+const MapMarks = preload("res://scripts/map_marks.gd")
+const QueuedBuild = preload("res://scripts/queued_build.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Workers = preload("res://scripts/workers.gd")
 const Roads = preload("res://scripts/roads.gd")
@@ -463,8 +464,7 @@ func _click_tile(p: Vector2i) -> void:
 			if not state.economy.can_afford(state.town.price(placing)):
 				placing = ""
 		else:
-			_toast(CardText.refusal(state, placing, err), 2.0)
-			SoundCues.add("refuse")
+			_toast(QueuedBuild.click(state, placing, p, err), 2.0)  # short of materials: it waits in the queue; else says why not
 		return
 	if state.town.building_at.has(p):
 		var note := Workers.click(state, state.town.building_at[p], true)
@@ -863,8 +863,7 @@ func _draw() -> void:
 	KithArt.draw_bloom_sign(self, state, time)
 	KithArt.draw_strangers(self, state, time)
 	Overlays.fog_edges(self, state, seen)
-	Overlays.alert_badges(self, state)
-	SkyMarks.draw(self, state, time)
+	MapMarks.draw(self, state, time)
 
 	# Placement ghost.
 	if placing == "demolish" and state.world.in_bounds(hover):
