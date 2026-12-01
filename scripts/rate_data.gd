@@ -2,11 +2,6 @@ extends RefCounted
 ## The data of the rate gates (Step 9C-2; the logic is scripts/rate_gate.gd): which goods each era gate asks a rate of, how long it must
 ## be held, and how much of the old pile is still paid. Apart from rate_gate.gd so that scripts/needs.gd can read it without a loop.
 
-## Rate gates are OFF (fun-8, Dec 1: their waits ran 1.5 to 4 times the piles'): the gates ask their full pile again, and every function
-## below says "no gate" until `live` is turned on. The machinery (rate_gate.gd, Hearthfire's keep, the bots' rate building) stays, tested with
-## `live` on, so a gate can come back by one switch.
-static var live := false
-
 const GATES := {
 	"bronze_dawn": {"brick": 40, "charcoal": 65, "flour": 12, "rope": 45},
 	"falling_star": {"brick": 110, "bronze": 12, "flour": 25, "rope": 75},
@@ -17,6 +12,11 @@ const HOLD := 60.0  # seconds R must be held
 const PILE := 0.25  # of today's price of a rated good, paid at research
 const NOT_MADE_BY := ["hand", "craft"]
 const KEEP_MINUTES := 3.0  # minutes of a rated good's R the stores keep for the gate away from the Hearthfire
+
+## Rate gates are OFF (fun-8, Dec 1: their waits ran 1.5 to 4 times the piles'): the gates ask their full pile again, and every
+## function below says "no gate" until `live` is turned on. The machinery (rate_gate.gd, the Hearthfire's keep, the bots' rate
+## building) stays, tested with `live` on, so a gate can come back by one switch.
+static var live := false
 
 
 static func is_gate(tech: String) -> bool:

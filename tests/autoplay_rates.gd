@@ -1,8 +1,11 @@
 extends RefCounted
 ## What a bot asks of its machine for the rate gates (Step 9C-2): once the next gate is near, every made good it asks a rate of
 ## counts as short by that rate until the rate has been held, so the workshops (and the huts that feed them) go up the way a
-## player builds more machine when the goal line says "Brick 34 of 40 a min".
+## player builds more machine when the goal line says "Brick 34 of 40 a min" (the gates are off for now: scripts/rate_data.gd). The
+## second half is the bots' use of queued builds (fun-8).
 
+const BuildQueue = preload("res://scripts/build_queue.gd")
+const Data = preload("res://scripts/data.gd")
 const RateData = preload("res://scripts/rate_data.gd")
 const RateGate = preload("res://scripts/rate_gate.gd")
 
@@ -39,3 +42,48 @@ static func idle(s, order: Dictionary) -> bool:
 		and order["verb"] == "pause"
 		and RateData.asked(s.tech_tree.researched).has(order["item"])
 	)
+
+
+# --- Queued builds (fun-8): the bots use what a player can ---------------------------------------------------------
+
+
+## True when the bot may put `type` down as a site now. Only from Ironfall on: in the first eras the stores are the research's (a bot
+## that queued there ran the Stone Age in 31.7 min and Bronze Dawn in 19 to 20, against 15 and 17). Then: nothing else waits (one site
+## at a time), it is no road, bridge or field, its price is short only of goods, and the stores hold half of every good in it.
+static func may_queue(s, type: String) -> bool:
+	if (
+		not s.story.has_event(Data.IRONFALL_EVENT)
+		or not s.town.sites.is_empty()
+		or not s.town.unlocked(type)
+		or Data.BUILDINGS[type]["kind"] in ["road", "bridge", "field"]
+	):
+		return false
+	var price: Dictionary = s.town.price(type)
+	if s.economy.can_afford(price):
+		return false
+	for id in price:
+		if int(s.economy.inv.get(id, 0)) * 2 < int(price[id]):
+			return false
+	return true
+
+
+## True when `type` may go at p: the town allows it, or, with `queue`, it is short of goods only (it waits as a site).
+static func fits(s, type: String, p: Vector2i, queue: bool) -> bool:
+	var err: String = s.town.placement_error(type, p)
+	return err == "" or (queue and err == BuildQueue.SHORT)
+
+
+## Place `type` at p: built now, or (queue) put down as a site with the hut's focus kept. True when either happened.
+static func place(s, type: String, p: Vector2i, queue: bool, focus: String) -> bool:
+	var before: int = s.town.sites.size()
+	s.town.queues = queue
+	var built: bool = s.place(type, p)
+	s.town.queues = false
+	if built:
+		if focus != "":
+			s.town.set_focus(s.town.building_at[p], focus)
+		return true
+	if s.town.sites.size() > before:
+		s.town.sites[-1]["focus"] = focus
+		return true
+	return false

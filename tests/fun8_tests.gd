@@ -4,6 +4,8 @@ extends RefCounted
 ## gates ask piles again. Run with the Goal first tests (tests/goal_first_tests.gd).
 
 const Data = preload("res://scripts/data.gd")
+const AutoplayRates = preload("res://tests/autoplay_rates.gd")
+const BuildQueue = preload("res://scripts/build_queue.gd")
 const GoalFirst = preload("res://scripts/goal_first.gd")
 const PauseBanner = preload("res://scripts/pause_banner.gd")
 const RateData = preload("res://scripts/rate_data.gd")
@@ -21,6 +23,7 @@ func run(runner) -> void:
 	test_the_skyreach_status_is_never_a_bare_waiting_for_goods()
 	test_the_table_page_shows_the_stage_goods_and_the_pause()
 	test_the_rate_gates_ask_piles_and_say_nothing_of_rates()
+	test_a_bot_queues_one_build_at_a_time_when_only_goods_are_short()
 
 
 func _town() -> Sim:
@@ -119,3 +122,36 @@ func test_the_rate_gates_ask_piles_and_say_nothing_of_rates() -> void:
 		)
 		t.check(not RateData.is_gate(tech) and RateData.rates(tech).is_empty(), "%s asks no rate" % tech)
 	t.check(RateData.next_gate(s.tech_tree.researched) == "", "no machine is built for a rate")
+
+
+func test_a_bot_queues_one_build_at_a_time_when_only_goods_are_short() -> void:
+	var s := _town()
+	s.tech_tree.researched["storehouse"] = true
+	var spot := Vector2i(-1, -1)
+	for dy in range(-5, 6):
+		for dx in range(-5, 6):
+			var p: Vector2i = s.world.camp_pos + Vector2i(dx, dy)
+			if spot.x < 0 and s.world.in_bounds(p) and s.town.placement_error("storehouse", p) == BuildQueue.SHORT:
+				spot = p
+	t.check(spot.x >= 0, "a spot is found")
+	t.check(
+		not AutoplayRates.may_queue(s, "storehouse"),
+		"with empty stores the bot does not queue (it would hold back what research needs)"
+	)
+	s.economy.inv["wood"] = 10
+	s.economy.inv["stone"] = 5
+	t.check(not AutoplayRates.may_queue(s, "storehouse"), "before Ironfall the bot never queues")
+	s.story.record(Data.IRONFALL_EVENT)
+	t.check(AutoplayRates.may_queue(s, "storehouse"), "with half the price in the stores it may queue it")
+	t.check(not AutoplayRates.fits(s, "storehouse", spot, false), "without the queue the spot is refused")
+	t.check(AutoplayRates.place(s, "storehouse", spot, true, ""), "it is queued")
+	t.check(
+		s.town.sites.size() == 1 and not s.town.queues,
+		"as one site, and the map leaves the queue off for the bot's other calls"
+	)
+	t.check(not AutoplayRates.may_queue(s, "storehouse"), "and the bot queues no second one while it waits")
+	s.economy.inv["wood"] = 50
+	s.economy.inv["stone"] = 50
+	BuildQueue.update(s)
+	t.check(s.town.built_type(spot) == "storehouse", "the goods arrive and it rises")
+	t.check(not AutoplayRates.may_queue(s, "road"), "a road is never queued")

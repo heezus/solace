@@ -31,8 +31,8 @@ static func attach(m: Node2D, ui: CanvasLayer, bar: Control) -> void:
 
 ## True while a card of the map view is up (the clock is stopped for it).
 static func card_up(m: Node) -> bool:
-	for name in ["era_card", "moment_card", "notice_card"]:
-		var card = m.get(name)
+	for card_name in ["era_card", "moment_card", "notice_card"]:
+		var card = m.get(card_name)
 		if card != null and card.visible:
 			return true
 	return false
