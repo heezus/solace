@@ -216,9 +216,26 @@ func goal_text(g: Dictionary, sim = null) -> String:
 		text = text.replace("{cost}", ", ".join(parts))
 	if g.has("reach") and sim != null and not goals_done.has(g["id"]):
 		text += ". " + Founding.clock_line(sim, int(g["reach"]))
+	if sim != null and not goals_done.has(g["id"]):
+		text += _sky_words(g["id"], sim)
 	if g["id"] == "south_held" and south_note != "" and not goals_done.has("south_held"):
 		text = Data.SOUTH_LINES["now"] % [text, south_note]
 	return text
+
+
+## What the Skyreach goals add to their words: the site's tile once a Signal Tower has found it, the tower's stage goods as have of need.
+func _sky_words(id: String, sim) -> String:
+	if id == "sky_site" and sim.skyreach.site.x >= 0:
+		var at: Vector2i = sim.skyreach.site
+		var camp: Vector2i = sim.world.camp_pos
+		var far := maxi(absi(at.x - camp.x), absi(at.y - camp.y))
+		var name: String = sim.skyreach.sector_name(sim.skyreach.sector_of(camp, at))
+		return ". " + Data.SKYREACH["site_goal"] % [at.x, at.y, far, name]
+	if id.begins_with("stage_"):
+		for b in sim.town.buildings:
+			if b["type"] == sim.skyreach.TOWER and sim.skyreach.stage_of(b) == int(id.substr(6)) - 1:
+				return ". " + sim.skyreach.note(b, sim.economy.inv)
+	return ""
 
 
 ## The building the current goal asks for ("" for none): the one it names, or the Grindstone for its "grind" goal.

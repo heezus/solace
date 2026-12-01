@@ -7,6 +7,7 @@ const Data = preload("res://scripts/data.gd")
 
 const CHORE_WINDOW := 60.0  # seconds of game time the count looks back over
 const CHORE_REPEATS := 5  # the same good this many times in the window is a chore
+const HUT_LINE := "A hut makes this for you: %s."
 const CHORE_CAP := 64  # the log keeps no more entries than this (a hold gives one harvest every ~second at best)
 
 
@@ -33,11 +34,21 @@ static func repeated(s) -> Array:
 ## player has learned by then).
 static func note(s) -> String:
 	if not (s.story.goal_list() == Data.GOALS or s.story.goal_list() == Data.GOALS_ERA2):
-		return ""
+		return _hut_line(s)
 	for good in repeated(s):
 		var line := _machine_line(s, good)
 		if line != "":
 			return line
+	return ""
+
+
+## After the first two eras the machine is known; a raw good the hand keeps gathering says what makes it: "A hut makes this for you: Clay."
+static func _hut_line(s) -> String:
+	if not s.town.unlocked("gatherers_hut"):
+		return ""
+	for good in repeated(s):
+		if _is_raw(good):
+			return HUT_LINE % Data.ITEMS[good]["name"]
 	return ""
 
 

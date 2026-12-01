@@ -4,6 +4,7 @@ extends RefCounted
 ## at what a maker of its type makes now (or at its nominal rate when none stands), and counts it only when the good it eats can keep
 ## up: else the line names the input ("One more Kiln won't help: Clay is short."). Pure functions of the game state; changes nothing.
 
+const BuildQueue = preload("res://scripts/build_queue.gd")
 const Data = preload("res://scripts/data.gd")
 const FlowView = preload("res://scripts/flow_view.gd")
 const Needs = preload("res://scripts/needs.gd")
@@ -17,6 +18,8 @@ const WAIT_PHRASE := {
 	"power": "the %ss have no power",
 	"light": "the %ss stand in the dark",
 }
+const QUEUE_WAITING := "%s waiting: %s %d of %d, %s."
+const NOT_RISING := "not rising"
 const MIN_RATE := 0.05  # goods a minute below which a good is not rising
 const KEEPS_UP := 0.5  # the share of a new maker's inputs that must be coming in for it to count
 
@@ -38,11 +41,42 @@ static func short(s, g: Dictionary) -> Dictionary:
 
 ## The sum line for goal `g`, "" when it needs no goods or every one is in the stockpile.
 static func line(s, g: Dictionary) -> String:
+	var queued := queue_line(s)  # a build waiting for goods is told first; the goal's own building waiting says it all
+	if queued != "" and g.get("building", "") == s.town.sites[0]["type"]:
+		return queued
+	var text := _goal_line(s, g)
+	return text if queued == "" else (queued if text == "" else queued + "\n" + text)
+
+
+static func _goal_line(s, g: Dictionary) -> String:
 	var rate: String = RateGate.line(s, g["tech"]) if g.has("tech") and RateData.is_gate(g["tech"]) else ""  # a gate asks a rate first
 	if rate != "":
 		var pile := _pile_line(s, g)
 		return rate if pile == "" else rate + " " + pile
 	return _pile_line(s, g)
+
+
+## The goal panel's line for what waits to be built ("" when nothing does), the good that takes longest to arrive told:
+## "Bloomery waiting: Clay 39 of 70, about 3 min. One more hut: 2 min."
+static func queue_line(s) -> String:
+	var sites: Array = s.town.sites
+	if sites.is_empty():
+		return ""
+	var site: Dictionary = sites[0]
+	var left := BuildQueue.lacking(site)
+	if left.is_empty():
+		return ""
+	var item := _slowest(s, left)
+	var net := _net(s, item)
+	var when := NOT_RISING if net < MIN_RATE else "about " + minutes(float(left[item]) / net)
+	var name: String = Data.BUILDINGS[site["type"]]["name"]
+	var text := (
+		QUEUE_WAITING % [name, Data.ITEMS[item]["name"], int(site["paid"].get(item, 0)), int(site["cost"][item]), when]
+	)
+	text += _more(s, item, net, int(left[item]))
+	if sites.size() > 1:
+		text += " (%d more waiting.)" % (sites.size() - 1)
+	return text
 
 
 ## The pile part of the sum line ("" when every good is in the stockpile).

@@ -6,6 +6,7 @@ extends RefCounted
 ## unexplored land, the river, the Strange Stone, ore, and the last tile of a kind (a kind must keep Data.CLEAR_KEEP other tiles on the map,
 ## so nothing the settlement needs is ever lost for good). A Road or Bridge laid over Rocks or Forest still clears it (Buildings.place).
 
+const BuildQueue = preload("res://scripts/build_queue.gd")
 const Data = preload("res://scripts/data.gd")
 const Relics = preload("res://scripts/relics.gd")
 const Ruins = preload("res://scripts/ruins.gd")
@@ -16,6 +17,9 @@ const Ruins = preload("res://scripts/ruins.gd")
 static func check(s, p: Vector2i) -> Dictionary:
 	if not s.world.in_bounds(p) or s.town.built_type(p) != "":
 		return {"ok": false, "text": ""}
+	var site := BuildQueue.site_at(s.town, p)
+	if not site.is_empty():  # a queued build: Demolish cancels it and gives back what it holds
+		return {"ok": true, "text": BuildQueue.CANCEL % Data.BUILDINGS[site["type"]]["name"]}
 	if not s.fog.is_revealed(p):
 		return {"ok": false, "text": Data.CLEAR_FOG}
 	var kind: String = s.world.tile_at(p)
@@ -34,6 +38,8 @@ static func check(s, p: Vector2i) -> Dictionary:
 static func clear(s, p: Vector2i) -> String:
 	if not check(s, p)["ok"]:
 		return ""
+	if BuildQueue.cancel(s, p) != "":
+		return "site"
 	var kind: String = s.world.tile_at(p)
 	s.world.set_tile(p, "grass")
 	if kind == "ruins":  # the rubble gives its stone

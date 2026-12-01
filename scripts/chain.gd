@@ -81,7 +81,7 @@ static func _why(s, t: String) -> Dictionary:
 		}
 	var open: Array = s.tech_tree.open_needs(t)
 	if not open.is_empty():
-		return {"tech": t, "kind": "needs", "line": "%s needs %s." % [name, _list(open)]}
+		return {"tech": t, "kind": "needs", "line": "%s needs %s.%s" % [name, _list(open), _lesson_how(s, def)]}
 	if not s.tech_tree.requirements_met(t):
 		return {}
 	var lacking: Array = []
@@ -93,6 +93,19 @@ static func _why(s, t: String) -> Dictionary:
 	if lacking.is_empty():
 		return {}
 	return {"tech": t, "kind": "short", "line": "%s: short of %s." % [name, ", ".join(lacking)]}
+
+
+## How the Lessons a tech asks are learned: opened at a Teardown Bench, from parts an expedition brings ("" when none is missing).
+## It names the Bench (and that it is not built yet) and where each missing part comes from.
+static func _lesson_how(s, def: Dictionary) -> String:
+	var parts: Array = []
+	for id in def.get("lessons", []):
+		if not s.teardown.lessons.has(id):
+			parts.append("%s from %s" % [Data.PARTS[id]["name"], Data.PARTS[id]["from"]])
+	if parts.is_empty():
+		return ""
+	var bench := "a Teardown Bench" if s.town.copies("teardown_bench") > 0 else "a Teardown Bench (build one first)"
+	return " Learn them at %s: send an expedition for the parts (%s)." % [bench, "; ".join(parts.slice(0, 3))]
 
 
 ## The names of the goods `def` costs that the Kith have never held and the stockpile lacks.

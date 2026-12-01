@@ -5,6 +5,7 @@ extends RefCounted
 
 const Data = preload("res://scripts/data.gd")
 const Buildings = preload("res://scripts/buildings.gd")
+const BuildQueue = preload("res://scripts/build_queue.gd")
 const Art = preload("res://scripts/art.gd")
 const Ui = preload("res://scripts/ui.gd")
 const Rules = preload("res://scripts/rules.gd")
@@ -373,7 +374,12 @@ static func placement_ghost(ci: CanvasItem, s, type: String, p: Vector2i, note: 
 	lumen_rings(ci, s, type, p)
 	var err: String = s.town.placement_error(type, p)
 	var r := rect(p)
-	ci.draw_rect(r.grow(-2), Color(0.3, 1, 0.4, 0.4) if err == "" else Color(ALERT, 0.45))
+	var waits := BuildQueue.would_queue(s.town, s.world, type, p, err)  # goods short, but it may stand as a site
+	if waits:
+		err = ""
+		note = BuildQueue.WAIT_NOTE
+	var tint := Color("e9c46a", 0.45) if waits else (Color(0.3, 1, 0.4, 0.4) if err == "" else Color(ALERT, 0.45))
+	ci.draw_rect(r.grow(-2), tint)
 	var tex := Art.building_sprite(type)
 	var tall := SkyArt.draws(type) and SkyArt.draw(ci, type, r, false, 0, Color(1, 1, 1, 0.6))  # stands on its tile, not squeezed in
 	if not tall and tex != null and Data.BUILDINGS[type]["kind"] not in ["road", "field"]:

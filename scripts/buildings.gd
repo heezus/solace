@@ -20,6 +20,7 @@ signal refused(type: String, pos: Vector2i)  # a placement the town said no to
 
 const TradeFloor = preload("res://scripts/trade_floor.gd")
 const Codec = preload("res://scripts/save_codec.gd")
+const BuildQueue = preload("res://scripts/build_queue.gd")
 const Data = preload("res://scripts/data.gd")
 const Economy = preload("res://scripts/economy.gd")
 const FloorRecipe = preload("res://scripts/floor_recipe.gd")
@@ -43,6 +44,8 @@ var home_caps: Array = [Data.HOME_CAP_OPEN, Data.HOME_CAP_OPEN, Data.HOME_CAP_OP
 var plan_share := 1.0  # Step 7D: while a plan from a banked blueprint is placed, the share of the price it costs (scripts/blueprints.gd)
 var road_rev := 0  # bumped whenever roads or buildings change, so Roads rebuilds its networks
 var road_net: Dictionary = {}  # Roads' cache of the road networks and which buildings they link
+var sites: Array = []  # queued builds waiting for goods (scripts/build_queue.gd); saved
+var queues := false  # the player's map: a building placed with the goods short waits as a site, not refused (the bots leave it off)
 ## (String) -> bool: has this story event happened? Sim connects it to the Story block; it opens a building's `event`.
 var story_has: Callable = func(_id): return false
 ## (String) -> bool: is this Lesson learned? Sim connects it to the Teardown block; it opens a building's `lesson`.
@@ -157,6 +160,11 @@ func _taken_error(type: String, p: Vector2i) -> String:
 		return Data.TIDE_BUILD_ERROR
 	if building_at.has(p):
 		return "Something is already there"
+	for site in sites:
+		if site["pos"] == p:
+			return BuildQueue.TAKEN % Data.BUILDINGS[site["type"]]["name"]
+		if site["type"] == type and Data.BUILDINGS[type].get("unique", false):
+			return "Only one %s can stand" % Data.BUILDINGS[type]["name"]
 	if Data.BUILDINGS[type].get("unique", false) and copies(type) > 0:
 		return "Only one %s can stand" % Data.BUILDINGS[type]["name"]
 	return ""
@@ -268,8 +276,10 @@ func built_type(p: Vector2i) -> String:
 ## "cleared": "rock", "tree" or "ruins" when a road cut through one, else ""}. The owner lifts the fog, refreshes the
 ## walking cell and tells the player.
 func place(type: String, p: Vector2i, focus := "") -> Dictionary:
-	if placement_error(type, p) != "":
-		refused.emit(type, p)
+	var err := placement_error(type, p)
+	if err != "":
+		if not _queue_if_short(type, p, focus, err):
+			refused.emit(type, p)
 		return {}
 	var tile := _world.tile_at(p)
 	_economy.pay(cost_here(type, p), "build")
@@ -301,6 +311,15 @@ func place(type: String, p: Vector2i, focus := "") -> Dictionary:
 			set_focus(building_at[p], focus)  # a hut set to work something in reach as it went down; else the default
 	built.emit(type, p)
 	return {"kind": kind, "cleared": cleared}
+
+
+## A placement the stores cannot yet pay for stands as a site that takes the goods as they come (scripts/build_queue.gd) when the player's
+## map allows it and goods are all that is missing. True when it was queued.
+func _queue_if_short(type: String, p: Vector2i, focus: String, err: String) -> bool:
+	if not BuildQueue.would_queue(self, _world, type, p, err):
+		return false
+	sites.append({"type": type, "pos": p, "focus": focus, "paid": {}, "cost": cost_here(type, p)})
+	return true
 
 
 ## Put a new building on the list, free and unchecked (the Hearth goes down this way).
@@ -774,7 +793,9 @@ func to_dict() -> Dictionary:
 	var list: Array = []
 	for b in buildings:
 		list.append(_building_to_dict(b))
-	return {"buildings": list, "road_rev": road_rev, "home_caps": home_caps.duplicate()}
+	return {
+		"buildings": list, "road_rev": road_rev, "home_caps": home_caps.duplicate(), "sites": BuildQueue.to_list(sites)
+	}
 
 
 ## Restore what to_dict wrote, in place, and rebuild `building_at`. The road cache is dropped.
@@ -789,6 +810,7 @@ func from_dict(d: Dictionary) -> void:
 		buildings.append(b)
 	road_rev = int(d.get("road_rev", 0))
 	road_net = {}
+	sites = BuildQueue.from_list(d.get("sites", []))
 	home_caps = []
 	var saved: Array = d.get("home_caps", [])
 	for i in Data.HOME_TIERS.size():
