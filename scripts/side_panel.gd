@@ -134,12 +134,15 @@ func refresh_goals(s: Sim) -> void:
 		if not l.visible:
 			continue
 		l.text = ("> " if i == 0 else "  ") + s.story.goal_text(list[gi], s)
+		var chore: String = Chores.note(s) if i == 0 else ""
+		# In the Stone Age the machine for the chore comes first under the goal: it is the line that ends the chore
+		var chore_first: bool = list == Data.GOALS
+		l.text += "\n" + chore if chore != "" and chore_first else ""
 		var gate: String = s.story.gate_note(s, list[gi]) if i == 0 else ""
 		l.text += "\n" + gate if gate != "" else ""
 		var sum: String = GoalSums.line(s, list[gi]) if i == 0 else ""
 		l.text += "\n" + sum if sum != "" else ""
-		var chore: String = Chores.note(s) if i == 0 else ""
-		l.text += "\n" + chore if chore != "" else ""
+		l.text += "\n" + chore if chore != "" and not chore_first else ""
 		l.add_theme_color_override("font_color", GOAL_COLOR if i == 0 else Ui.TEXT_DIM)
 	if cur >= total:
 		goal_labels[0].visible = true

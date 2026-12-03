@@ -8,6 +8,7 @@ const Data = preload("res://scripts/data.gd")
 const CHORE_WINDOW := 60.0  # seconds of game time the count looks back over
 const CHORE_REPEATS := 5  # the same good this many times in the window is a chore
 const HUT_LINE := "A hut makes this for you: %s."
+const CLAY_LINE := "Put a hut on the Clay, on a road, and it gathers it for you."
 const CHORE_CAP := 64  # the log keeps no more entries than this (a hold gives one harvest every ~second at best)
 
 
@@ -35,11 +36,31 @@ static func repeated(s) -> Array:
 static func note(s) -> String:
 	if not (s.story.goal_list() == Data.GOALS or s.story.goal_list() == Data.GOALS_ERA2):
 		return _hut_line(s)
+	var early := _clay_line(s)
+	if early != "":
+		return early
 	for good in repeated(s):
 		var line := _machine_line(s, good)
 		if line != "":
 			return line
 	return ""
+
+
+## In the Stone Age the first Clay the hand gathers (not five in a minute) says what makes it: a hut on the Clay. Fun playtest 8
+## players gathered Clay by hand with no word of it until minute 19.
+static func _clay_line(s) -> String:
+	if s.story.goal_list() != Data.GOALS or not s.town.unlocked("gatherers_hut"):
+		return ""
+	var by_hand := false
+	for e in s.economy.chore_log:
+		if e[1] == "clay" and s.seasons.time - e[0] <= CHORE_WINDOW:
+			by_hand = true
+	if not by_hand:
+		return ""
+	for b in s.town.buildings:
+		if b["type"] == "gatherers_hut" and b["focus"] == "clay":
+			return ""
+	return CLAY_LINE
 
 
 ## After the first two eras the machine is known; a raw good the hand keeps gathering says what makes it: "A hut makes this for you: Clay."

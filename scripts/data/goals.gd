@@ -96,8 +96,8 @@ const GOALS := [
 		"text":
 		(
 			"Press T, discover Gatherer's Hut (Knapping and Foraging come first)"
-			+ " and place one right beside Berry Bushes (food first), or by trees or rocks."
-			+ " The first one is free. Once its Kith know the job it works on its own"
+			+ " and place the first one right beside the Wild Flax: Fiber is what you gather most by hand (the free hut starts on it)."
+			+ " Berry Bushes, trees and rocks work too. The first one is free. Once its Kith know the job it works on its own"
 		),
 		"building": "gatherers_hut"
 	},
