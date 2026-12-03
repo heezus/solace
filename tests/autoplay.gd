@@ -876,14 +876,15 @@ func _flood_reach() -> void:
 ## Place `type` on the revealed tile with the best score (skipping -INF), if it can be afforded.
 ## Buildings go only where the Kith can walk; roads may push out from there.
 func _place_best(type: String, score: Callable, focus := "") -> bool:
-	if not s.town.unlocked(type) or not s.economy.can_afford(s.town.price(type)):
+	var queue := AutoplayRates.may_queue(s, type)  # short of goods only: the bot queues it as a player does (fun-8)
+	if not s.town.unlocked(type) or not (queue or s.economy.can_afford(s.town.price(type))):
 		return false
 	var best := Vector2i(-1, -1)
 	var best_score := -INF
 	for y in s.world.height:
 		for x in s.world.width:
 			var p := Vector2i(x, y)
-			if not reach.has(p) or s.town.placement_error(type, p) != "":
+			if not reach.has(p) or not AutoplayRates.fits(s, type, p, queue):
 				continue
 			if type != "road" and _lane(p):
 				continue  # kept open so roads can always reach the Hearth
@@ -891,10 +892,8 @@ func _place_best(type: String, score: Callable, focus := "") -> bool:
 			if v > best_score:
 				best = p
 				best_score = v
-	if best.x < 0 or not s.place(type, best):
+	if best.x < 0 or not AutoplayRates.place(s, type, best, queue, focus):
 		return false
-	if focus != "":
-		s.town.set_focus(s.town.building_at[best], focus)
 	lines.append("%5.0f s    + %s at %s" % [clock, Data.BUILDINGS[type]["name"], best])
 	return true
 

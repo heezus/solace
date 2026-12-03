@@ -13,14 +13,19 @@ const PILE := 0.25  # of today's price of a rated good, paid at research
 const NOT_MADE_BY := ["hand", "craft"]
 const KEEP_MINUTES := 3.0  # minutes of a rated good's R the stores keep for the gate away from the Hearthfire
 
+## Rate gates are OFF (fun-8, Dec 1: their waits ran 1.5 to 4 times the piles'): the gates ask their full pile again, and every
+## function below says "no gate" until `live` is turned on. The machinery (rate_gate.gd, the Hearthfire's keep, the bots' rate
+## building) stays, tested with `live` on, so a gate can come back by one switch.
+static var live := false
+
 
 static func is_gate(tech: String) -> bool:
-	return GATES.has(tech)
+	return live and GATES.has(tech)
 
 
 ## The goods tech `tech` asks a rate of: {good: R a minute}, {} for a tech that is not a gate.
 static func rates(tech: String) -> Dictionary:
-	return GATES.get(tech, {})
+	return GATES.get(tech, {}) if live else {}
 
 
 ## The price of `tech` with its rated goods at PILE (rounded, never under 1): the pile paid at research.
@@ -34,6 +39,8 @@ static func pile(tech: String, cost: Dictionary) -> Dictionary:
 
 ## The first gate not yet researched ("" when all are): the one the machine is being built for.
 static func next_gate(researched: Dictionary) -> String:
+	if not live:
+		return ""
 	for tech in GATES:
 		if not researched.has(tech):
 			return tech

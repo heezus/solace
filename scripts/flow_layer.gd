@@ -50,6 +50,7 @@ static func attach(map: Node2D, ui: CanvasLayer, bar: Control, s) -> void:
 	map.add_child(layer)
 	bar.flow_pressed.connect(layer.toggle)
 	(load("res://scripts/queue_layer.gd") as GDScript).attach(map, s)  # the player's map lets a build wait for its goods
+	(load("res://scripts/pause_banner.gd") as GDScript).attach(map, ui, bar)  # a card holds the clock: the top bar says so
 
 
 func toggle() -> void:

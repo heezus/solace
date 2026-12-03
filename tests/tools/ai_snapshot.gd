@@ -58,6 +58,8 @@ const GROUND_CHARS := {
 	"skyreach_site": "(",
 	"queued_build": ")",
 }
+## The head of every page while a card holds the clock: the page must never look alive when the game is stopped.
+const PAUSED_HEAD := "PAUSED: a card is waiting · "
 ## The legend's words for the marks that are no ground: the site a Signal Tower found and a build waiting for its goods.
 const LEGEND_WORDS := {
 	"skyreach_site": "skyreach_site (the Skyreach goes on this tile)",
@@ -136,14 +138,17 @@ static func era_name(s) -> String:
 ## The page the player reads: `n` is the decision number, `told` what the game said since the last page, `refused` the moves it refused.
 static func text(s, n: int, told: Array, refused: Array) -> String:
 	var out: Array = []
-	out.append("DECISION %d · game time %s · %s" % [n, _clock(s.seasons.time), era_name(s)])
+	var paused: bool = s.starfall.pending != "" or s.seasons.phase == "pending"
+	out.append(
+		"%sDECISION %d · game time %s · %s" % [PAUSED_HEAD if paused else "", n, _clock(s.seasons.time), era_name(s)]
+	)
 	out.append_array(_cards(s))  # a card that waits is the first thing on the page: the clock is stopped for it
 	var goals: Array = s.story.goal_list()
 	var at: int = s.story.current_goal()
 	out.append(
 		(
 			"GOAL (%d of %d done): %s"
-			% [s.story.done_count(), goals.size(), s.story.goal_text(goals[at]) if at < goals.size() else "all met"]
+			% [s.story.done_count(), goals.size(), s.story.goal_text(goals[at], s) if at < goals.size() else "all met"]
 		)
 	)
 	if at < goals.size():

@@ -251,6 +251,8 @@ static func tick_building(s, b: Dictionary, delta: float, fed: bool) -> void:
 			b["status"] = Steam.shed_status(s, def)
 			if def["kind"] == "arc_lamp":
 				b["status"] = (Data.ARC_LIT % def["light"] if s.town.is_powered(b["pos"]) else Data.ARC_DARK)
+			elif def["kind"] == "skyreach":  # never "Waiting for goods" bare: the stage's goods as have of need, and what is short
+				b["status"] = s.skyreach.note(b, s.economy.inv) + road_note(s, b)
 		return
 	if def.has("makes"):
 		Work.choose_tool(s, b)
