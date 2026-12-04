@@ -437,7 +437,10 @@ func _emit_tick(s, now: float) -> void:
 			"goal": goals[at]["id"] if at < goals.size() else "",
 			"since": snappedf(now - _progress_at, 1.0),
 			"afford": _affordable(s),
-			"kith": s.people.kith.size()
+			"kith": s.people.kith.size(),
+			"stock": _stock(s),
+			"idle": _idle_kith(s),
+			"huts": _huts_by_good(s)
 		}
 	)
 	_decisions = 0
@@ -449,6 +452,34 @@ func _emit_tick(s, now: float) -> void:
 	_unwritten = 0
 	if _file != null:
 		_file.flush()
+
+
+## Fiber, Clay and Stone in the stores: the goods the Stone Age stalls on (fun playtest 8).
+func _stock(s) -> Dictionary:
+	return {
+		"fiber": roundi(s.economy.inv.get("fiber", 0)),
+		"clay": roundi(s.economy.inv.get("clay", 0)),
+		"stone": roundi(s.economy.inv.get("stone", 0))
+	}
+
+
+## Kith with no job at all (haulers and workers are not idle).
+func _idle_kith(s) -> int:
+	var n := 0
+	for k in s.people.kith:
+		if k["job"] == "":
+			n += 1
+	return n
+
+
+## Gatherer's Huts by the good each works.
+func _huts_by_good(s) -> Dictionary:
+	var out := {}
+	for b in s.town.buildings:
+		if b["type"] == "gatherers_hut":
+			var good: String = b["focus"] if b["focus"] != "" else "none"
+			out[good] = out.get(good, 0) + 1
+	return out
 
 
 func _emit_snap(s, now: float) -> void:

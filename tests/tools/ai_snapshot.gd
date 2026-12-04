@@ -152,11 +152,13 @@ static func text(s, n: int, told: Array, refused: Array) -> String:
 		)
 	)
 	if at < goals.size():
+		var chore: String = Chores.note(s)
+		if chore != "" and goals == Data.GOALS:
+			out.append("A MACHINE FOR IT: " + chore)  # the Stone Age: the machine line first, as on the game's goal block
 		var gate: String = s.story.gate_note(s, goals[at])
 		if gate != "":
 			out.append("IN THE WAY: " + gate)
-		var chore: String = Chores.note(s)
-		if chore != "":
+		if chore != "" and goals != Data.GOALS:
 			out.append("A MACHINE FOR IT: " + chore)
 	out.append_array(AiFlow.lines(s))
 	out.append_array(AiStory.lines(s))
