@@ -322,6 +322,7 @@ func _script() -> void:
 	_then(func(): _click_control(main.bottom_bar.build_buttons["gatherers_hut"]["button"]))
 	_then(func(): _click(_screen_of(_grass_by(_nearest("tree")))))
 	_then(func(): _click(Vector2(5, 300), MOUSE_BUTTON_RIGHT))
+	_then(func(): _hut_to_forest())
 	_then(func(): _click_building("gatherers_hut", Data.TRIP_QUEUE + 1), 5)
 	for key in ["pause", "pause", "collect"]:
 		_then(func(): _click_panel(key), 2)
@@ -397,6 +398,15 @@ func _script() -> void:
 
 
 ## Click the first building of `type` n times: that selects it, so its panel opens.
+## The first free hut now starts on Fiber when it reaches any (Stone Age fixes). This pass puts its hut by the forest and the bot
+## carries on from the wood it brings, as it always did, so the hut is set to Wood the way the panel's Tab would.
+func _hut_to_forest() -> void:
+	for b in main.state.town.buildings:
+		if b["type"] == "gatherers_hut" and "wood" in main.state.town.focus_options(b["pos"]):
+			main.state.town.set_focus(main.state.town.building_at[b["pos"]], "wood")
+			return
+
+
 func _click_building(type: String, n: int) -> void:
 	for b in main.state.town.buildings:
 		if b["type"] == type:
