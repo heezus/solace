@@ -17,7 +17,7 @@ Each resource (Wood, Stone, Fiber from Flax, Berries, Flint, Clay, Grain) moves 
 | 3. **Dispatched** | Click the hut | Its Kith walks out, gathers a **bundle** (3x your click yield) and carries it back. One click from the player on an idle hut queues a whole round of 3 trips (2026-10-05, the project owner: it took three clicks); a hut with trips waiting takes one more per click, up to 3. The pacing bots still click once per trip | Research Paths & Haulers |
 | 4. **Automated** | Lay roads, then nothing, or click to **rush** | Huts loop on their own and haulers move the goods. Clicking a working building **rushes** it: it finishes the current cycle instantly (5s cooldown per building) | Done |
 
-Clicking never stops mattering: it goes from gathering, to dispatching, to rushing. In an idle game the click is the throttle.
+Clicking never stops mattering: it goes from gathering, to dispatching, to rushing. In an incremental game the click is the throttle.
 
 ## Choosing what a hut works (2026-10-03)
 A Gatherer's Hut works **one** resource, by default the one nearest it. When two or more are in reach the player chooses, never by accident: while placing, a small picker by the ghost lists them (the chosen one lit; click one, or press Tab or R) and the hut goes down working it; afterwards the hut card shows a button per resource (icon and name, current one pressed). A hut put down without a choice says once which it works and what else is in reach.
