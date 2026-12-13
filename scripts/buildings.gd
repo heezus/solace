@@ -398,14 +398,20 @@ func focus_options(p: Vector2i) -> Array:
 ## What a new hut at p works: the item of the resource tile nearest it (huts stand on open grass, so the one it
 ## was put next to), however many tiles of something else are in reach. At the same distance a hut goes to food
 ## while the stockpile is short (Data.FOOD_SHORT_STOCK, or the food warning is up), else to the item first in
-## Data.ITEM_ORDER, so the choice never depends on chance. "" when nothing is in reach.
+## Data.ITEM_ORDER, so the choice never depends on chance. The first hut of a game goes to Fiber if it reaches any and the food is
+## not short. "" when nothing is in reach.
 func default_focus(p: Vector2i) -> String:
 	var near := {}
 	for t in gather_tiles(p):
 		var item: String = Data.TILES[_world.tile_at(t)]["yields"]
 		near[item] = minf(near.get(item, INF), Vector2(t).distance_to(Vector2(p)))
 	var order: Array = Data.ITEM_ORDER.duplicate()
-	if _economy.low or _economy.food_total() < Data.FOOD_SHORT_STOCK:
+	var food_short: bool = _economy.low or _economy.food_total() < Data.FOOD_SHORT_STOCK
+	# The first (free) hut works the Fiber when it is in reach and the food is not short: fun playtest 8 players spent 410 to 513
+	# hand harvests on Fiber while the free hut stood on the berries.
+	if not food_short and near.has("fiber") and copies(FREE_FIRST) == 0:
+		return "fiber"
+	if food_short:
 		order = Data.ITEM_ORDER.filter(func(id): return Data.FOOD_VALUE.has(id))
 		order += Data.ITEM_ORDER.filter(func(id): return not Data.FOOD_VALUE.has(id))
 	var best := ""

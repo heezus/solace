@@ -157,7 +157,7 @@ func test_after_the_first_eras_a_hand_chore_says_a_hut_makes_it() -> void:
 	s.tech_tree.researched["gatherers_hut"] = true
 	for i in Chores.CHORE_REPEATS:
 		Chores.record(s, "clay")
-	t.check(Chores.note(s).begins_with("A Gatherer's Hut beside the Clay"), "in the first eras the machine line stands")
+	t.check(Chores.note(s) == Chores.CLAY_LINE, "in the first eras the hut line stands: " + Chores.note(s))
 	s.story.events.append("star_falling")  # the Starfall: the machine is known by now
 	t.check(Chores.note(s) == "A hut makes this for you: Clay.", "later it says what makes it: " + Chores.note(s))
 	var fresh_hand := _town(true)

@@ -5,7 +5,7 @@ What the player does every 30 seconds, every 10 minutes, every session.
 
 **Decided (2026-09-29):** automation at the core. Three hooks, all wanted:
 1. **Design:** a complicated, interdependent tech tree where resources and production chains feed each other.
-2. **Watch:** the machine runs on its own and numbers climb (idle feel).
+2. **Watch:** the machine runs on its own and numbers climb. Short spells of watching only; Solace is not an idle game (2026-12-11, see the pitch).
 3. **Progress:** clear stages; reaching the next one changes what's possible.
 
 **Two trees (2026-09-29):** a tech tree and a magic tree. Discovering the second one midway, then bridging the two, is a major stage that reshapes production.
